@@ -25,12 +25,50 @@ const WMO_CODES: Record<number, string> = {
   95: 'Thunderstorm', 96: 'Thunderstorm w/ Hail', 99: 'Thunderstorm w/ Heavy Hail',
 };
 
-function formatTime(timeLocal: string): string {
-  // "2024-04-01 14:00" → "Apr 1"
-  const parts = timeLocal.split(' ');
-  if (!parts[0]) return timeLocal;
-  const d = new Date(parts[0] + 'T00:00:00');
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+interface DailyPoint {
+  date: string;
+  temperature: number;
+  precipitation: number;
+  humidity: number;
+  windspeed: number;
+  pressure: number;
+  condition: number;
+  displayTemp: number;
+}
+
+function aggregateByDay(data: WeatherPoint[], convert: (c: number) => number): DailyPoint[] {
+  const byDate = new Map<string, WeatherPoint[]>();
+
+  for (const pt of data) {
+    const dateKey = pt.time_local.split(' ')[0] ?? pt.time.slice(0, 10);
+    const bucket = byDate.get(dateKey) ?? [];
+    bucket.push(pt);
+    byDate.set(dateKey, bucket);
+  }
+
+  const avg = (arr: number[]) => arr.reduce((s, v) => s + v, 0) / arr.length;
+  const mode = (arr: number[]) => {
+    const freq = new Map<number, number>();
+    for (const v of arr) freq.set(v, (freq.get(v) ?? 0) + 1);
+    return [...freq.entries()].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
+  };
+
+  return [...byDate.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([dateKey, pts]) => {
+      const d = new Date(dateKey + 'T00:00:00');
+      const temperature = avg(pts.map((p) => p.temperature));
+      return {
+        date: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+        temperature,
+        precipitation: pts.reduce((s, p) => s + p.precipitation, 0),
+        humidity: Math.round(avg(pts.map((p) => p.humidity))),
+        windspeed: parseFloat(avg(pts.map((p) => p.windspeed)).toFixed(1)),
+        pressure: Math.round(avg(pts.map((p) => p.pressure))),
+        condition: mode(pts.map((p) => p.condition)),
+        displayTemp: parseFloat(convert(temperature).toFixed(1)),
+      };
+    });
 }
 
 function CustomTooltip({ active, payload }: TooltipProps<number, string>) {
@@ -38,17 +76,17 @@ function CustomTooltip({ active, payload }: TooltipProps<number, string>) {
 
   if (!active || !payload || payload.length === 0) return null;
 
-  const point = payload[0]?.payload as WeatherPoint;
+  const point = payload[0]?.payload as DailyPoint;
   if (!point) return null;
 
   return (
     <div className="bg-white border border-slate-200 rounded-lg shadow-lg p-3 text-sm min-w-[180px]">
-      <p className="font-semibold text-slate-700 mb-2">{point.time_local}</p>
+      <p className="font-semibold text-slate-700 mb-2">{point.date}</p>
       <div className="space-y-1 text-slate-600">
-        <p>🌡 {convert(point.temperature).toFixed(1)}{label}</p>
+        <p>🌡 Avg {convert(point.temperature).toFixed(1)}{label}</p>
         <p>💧 Humidity: {point.humidity}%</p>
         <p>💨 Wind: {point.windspeed} km/h</p>
-        <p>🌧 Precip: {point.precipitation} mm</p>
+        <p>🌧 Precip: {point.precipitation.toFixed(1)} mm</p>
         <p>📊 Pressure: {point.pressure} hPa</p>
         <p>☁ {WMO_CODES[point.condition] ?? 'Unknown'}</p>
       </div>
@@ -59,13 +97,7 @@ function CustomTooltip({ active, payload }: TooltipProps<number, string>) {
 export function WeatherChart({ data }: Props) {
   const { convert, label } = useTemperature();
 
-  const chartData = [...data]
-    .sort((a, b) => a.time.localeCompare(b.time))
-    .map((pt) => ({
-      ...pt,
-      displayTemp: parseFloat(convert(pt.temperature).toFixed(1)),
-      label: formatTime(pt.time_local),
-    }));
+  const chartData = aggregateByDay(data, convert);
 
   const temps = chartData.map((d) => d.displayTemp);
   const minTemp = Math.floor(Math.min(...temps)) - 2;
@@ -76,7 +108,7 @@ export function WeatherChart({ data }: Props) {
       <LineChart data={chartData} margin={{ top: 5, right: 16, bottom: 5, left: 0 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
         <XAxis
-          dataKey="label"
+          dataKey="date"
           tick={{ fontSize: 11, fill: '#94a3b8' }}
           interval="preserveStartEnd"
           tickLine={false}
