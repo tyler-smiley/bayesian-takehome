@@ -143,8 +143,11 @@ export async function fetchCurrent(
     config.HISTORICAL_END_DATE,
   );
   const rows = await fetchWithRetry(url);
-  // Return the row with the latest timestamp.
-  return rows.reduce((latest, row) =>
+  // Return the most recent row that is not in the future (times are UTC ISO strings).
+  const nowUtc = new Date().toISOString().slice(0, 16);
+  const past = rows.filter((r) => String(r.time) <= nowUtc);
+  const pool = past.length > 0 ? past : rows;
+  return pool.reduce((latest, row) =>
     String(row.time) > String(latest.time) ? row : latest,
   );
 }
