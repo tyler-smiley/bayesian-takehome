@@ -3,6 +3,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { useCurrentWeather } from '../hooks/useCurrentWeather';
 import { useHistoricalWeather } from '../hooks/useHistoricalWeather';
 import { useTemperature } from '../hooks/useTemperature';
+import { useWind } from '../hooks/useWind';
 import { WeatherChart } from './WeatherChart';
 
 const WMO_CODES: Record<number, string> = {
@@ -39,6 +40,7 @@ export function CityCard({ cityId, cityName, onRemove }: Props) {
   const { data: current, loading: cLoading, error: cError } = useCurrentWeather(cityId);
   const { data: historical, loading: hLoading, error: hError } = useHistoricalWeather(cityId);
   const { convert, label } = useTemperature();
+  const { convert: convertWind, label: windLabel } = useWind();
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: cityId });
@@ -108,7 +110,7 @@ export function CityCard({ cityId, cityName, onRemove }: Props) {
             </p>
             <div className="mt-3 space-y-1 text-xs text-slate-500">
               <p>💧 {current.humidity}% humidity</p>
-              <p>💨 {current.windspeed} km/h wind</p>
+              <p>💨 {convertWind(current.windspeed).toFixed(1)} {windLabel} wind</p>
               <p>🌧 {current.precipitation} mm precip</p>
             </div>
           </div>

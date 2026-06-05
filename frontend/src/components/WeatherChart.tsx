@@ -10,6 +10,7 @@ import {
 import type { TooltipProps } from 'recharts';
 import type { WeatherPoint } from '../types';
 import { useTemperature } from '../hooks/useTemperature';
+import { useWind } from '../hooks/useWind';
 
 interface Props {
   data: WeatherPoint[];
@@ -73,6 +74,7 @@ function aggregateByDay(data: WeatherPoint[], convert: (c: number) => number): D
 
 function CustomTooltip({ active, payload }: TooltipProps<number, string>) {
   const { convert, label } = useTemperature();
+  const { convert: convertWind, label: windLabel } = useWind();
 
   if (!active || !payload || payload.length === 0) return null;
 
@@ -85,7 +87,7 @@ function CustomTooltip({ active, payload }: TooltipProps<number, string>) {
       <div className="space-y-1 text-slate-600">
         <p>🌡 Avg {convert(point.temperature).toFixed(1)}{label}</p>
         <p>💧 Humidity: {point.humidity}%</p>
-        <p>💨 Wind: {point.windspeed} km/h</p>
+        <p>💨 Wind: {convertWind(point.windspeed).toFixed(1)} {windLabel}</p>
         <p>🌧 Precip: {point.precipitation.toFixed(1)} mm</p>
         <p>📊 Pressure: {point.pressure} hPa</p>
         <p>☁ {WMO_CODES[point.condition] ?? 'Unknown'}</p>

@@ -18,3 +18,4 @@ export interface WeatherPoint {
 }
 
 export type TemperatureUnit = 'C' | 'F';
+export type WindUnit = 'kmh' | 'mph';
