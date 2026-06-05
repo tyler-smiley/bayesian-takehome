@@ -1,6 +1,6 @@
 # Weather Dashboard
 
-A weather dashboard built as a take-home assessment for Bayesian Health. It shows current conditions and a 14-day historical temperature chart for any combination of 8 US cities, with drag-to-reorder, persistence across page loads, and a °C/°F toggle.
+A weather dashboard built as a take-home assessment for Bayesian Health. It shows current conditions and a 14-day historical temperature chart for any combination of 8 US cities, with drag-to-reorder, persistence across page loads, and a °C/°F toggle + wind speed toggle.
 
 ---
 
@@ -37,7 +37,8 @@ Open `http://localhost:5173` in your browser.
 - **Reorder** — drag cards by the ⠿ handle on the left
 - **Persistence** — your city list, order, and °C/°F preference all survive page reloads (stored in `localStorage`)
 - **Historical chart** — 14-day temperature trend with a hover tooltip showing temperature, humidity, wind, precipitation, and conditions
-- **°C / °F toggle** — switches all temperatures across the entire dashboard
+- **°C / °F toggle** — switches all temperatures across the entire dashboard (persists)
+- **mph / km/h toggle** — switches all wind speeds across the entire dashboard (persists)
 
 ---
 
