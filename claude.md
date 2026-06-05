@@ -114,3 +114,41 @@ Time guidance: You have about two hours. We suggest roughly: 20 minutes on setup
 and exploration, 60 minutes on implementation and testing, 40 minutes on bug
 investigation and polish. These are guidelines, not requirements — spend it on what
 matters most to you.
+
+---
+
+## Development
+
+### Running the project
+
+```bash
+# Backend (port 3001)
+cd backend && npm install && npm start
+
+# Frontend (port 5173)
+cd frontend && npm install && npm run dev
+```
+
+### Tests
+
+```bash
+cd backend && npm test     # Jest — 10 tests covering all 3 bug regressions
+cd frontend && npm test    # Vitest — 13 tests (useDashboard + API client)
+```
+
+### Architecture
+
+The backend proxies the [Open-Meteo historical-forecast API](https://open-meteo.com/) with a pinned date range (2024-04-01 to 2024-04-15) so responses are deterministic. Cities 1–8 are fixed in `backend/src/config.ts`.
+
+The frontend is Vite + React + TypeScript + Tailwind CSS v4. Key files:
+- `frontend/src/hooks/useDashboard.ts` — city list state + localStorage persistence
+- `frontend/src/components/CityCard.tsx` — per-city weather card with chart
+- `frontend/src/components/WeatherChart.tsx` — Recharts LineChart with custom tooltip
+- `frontend/src/hooks/useTemperature.ts` — C/F toggle context
+
+### Known backend bugs (fixed)
+
+See `ai/bugs.md` for full details. Three bugs were fixed:
+1. `openMeteoClient.ts`: `precipitation`/`pressure` field swap + `windspeed` wrong key name
+2. `normalizer.ts`: `humidity` incorrectly typed as `enum` (WMO codes) instead of `number`
+3. `openMeteoClient.ts`: URL used `minutely_15` param instead of `hourly`
