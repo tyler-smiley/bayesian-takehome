@@ -14,7 +14,9 @@ export default function App() {
   const { cityIds, addCity, removeCity, reorderCities } = useDashboard();
   const [showModal, setShowModal] = useState(false);
   const [stations, setStations] = useState<Station[]>([]);
-  const [unit, setUnit] = useState<TemperatureUnit>('C');
+  const [unit, setUnit] = useState<TemperatureUnit>(
+    () => (localStorage.getItem('temperature-unit') as TemperatureUnit) ?? 'C'
+  );
 
   useEffect(() => {
     fetchStations().then(setStations).catch(console.error);
@@ -39,7 +41,11 @@ export default function App() {
             </div>
             <div className="flex items-center gap-2">
               <button
-                onClick={() => setUnit((u) => (u === 'C' ? 'F' : 'C'))}
+                onClick={() => setUnit((u) => {
+                  const next = u === 'C' ? 'F' : 'C';
+                  localStorage.setItem('temperature-unit', next);
+                  return next;
+                })}
                 className="px-3 py-1.5 text-sm font-medium rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
                 title="Toggle temperature unit"
               >
