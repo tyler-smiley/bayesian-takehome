@@ -17,8 +17,6 @@ export class OpenMeteoDataStore {
   private currentCache = new Map<number, RawDataPoint>();
   private accessOrder: number[] = [];
 
-  private buffer: RawDataPoint[] = [];
-
   private evictIfNeeded(): void {
     if (this.currentCache.size >= OpenMeteoDataStore.MAX_CACHE_ENTRIES) {
       const lruKey = this.accessOrder.shift();
@@ -60,12 +58,9 @@ export class OpenMeteoDataStore {
    * into this.buffer.
    */
   async readBatch(cityId: number, startDate?: string, endDate?: string): Promise<RawDataPoint[]> {
-    this.buffer = [];
     const coords = config.CITY_COORDINATES[cityId];
     if (!coords) throw new Error(`Unknown cityId: ${cityId}`);
-    const rows = await fetchHistorical(coords.latitude, coords.longitude, startDate, endDate);
-    this.buffer.push(...rows);
-    return this.buffer;
+    return fetchHistorical(coords.latitude, coords.longitude, startDate, endDate);
   }
 
   readStations(): Array<{ id: number; name: string }> {

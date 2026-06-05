@@ -1,6 +1,6 @@
 # Backend Bug Report
 
-Three bugs were found in the backend by reading the source code top-to-bottom before writing any frontend code.
+Four bugs were found in the backend. Three were identified by reading the source code before writing any frontend code; a fourth was discovered later through observed UI behavior.
 
 ---
 
@@ -81,6 +81,39 @@ const raw = json['hourly'];
 
 ---
 
+## Bug 4 — Shared mutable buffer causes all historical charts to show the same data
+
+**File:** `backend/src/services/dataStore.ts`, `readBatch()`  
+**Severity:** High — every city's historical chart displayed identical data (whichever city's response resolved last)  
+**Discovered:** During manual UI testing after the frontend was complete
+
+### Before (wrong)
+```ts
+private buffer: RawDataPoint[] = [];
+
+async readBatch(cityId: number, ...): Promise<RawDataPoint[]> {
+  this.buffer = [];                              // clears shared instance state
+  const rows = await fetchHistorical(...);
+  this.buffer.push(...rows);
+  return this.buffer;                            // returns shared reference
+}
+```
+
+### After (fixed)
+```ts
+async readBatch(cityId: number, ...): Promise<RawDataPoint[]> {
+  const coords = config.CITY_COORDINATES[cityId];
+  if (!coords) throw new Error(`Unknown cityId: ${cityId}`);
+  return fetchHistorical(coords.latitude, coords.longitude, startDate, endDate);
+}
+```
+
+**Root cause:** `buffer` was an instance variable on the singleton `dataStore`. Because the frontend loads all city cards in parallel, multiple `readBatch` calls raced: each call reset `this.buffer = []` at the start, so whichever city's `fetchHistorical` resolved last would overwrite every other city's data before `return this.buffer` ran. The buffer served no purpose and was removed entirely.
+
+---
+
 ## How bugs were found
 
-All three bugs were identified by reading `openMeteoClient.ts` and `normalizer.ts` side-by-side with the Open-Meteo API documentation and the `OpenMeteoEntry` interface defined in the same file. The field names in `unflatten()` were visually compared against the `OpenMeteoEntry` interface (which correctly declares `wind_speed_10m`, `surface_pressure`, `precipitation`) — the mismatches were immediately apparent.
+Bugs 1–3 were identified by reading `openMeteoClient.ts` and `normalizer.ts` side-by-side with the Open-Meteo API documentation and the `OpenMeteoEntry` interface defined in the same file. The field names in `unflatten()` were visually compared against the `OpenMeteoEntry` interface (which correctly declares `wind_speed_10m`, `surface_pressure`, `precipitation`) — the mismatches were immediately apparent.
+
+Bug 4 was found through manual UI testing: all city cards displayed identical historical charts, which pointed to a shared-state race condition. Reading `dataStore.ts` revealed the mutable `buffer` field as the culprit.
