@@ -9,9 +9,9 @@ export const config = {
 
   OPEN_METEO_BASE_URL: 'https://historical-forecast-api.open-meteo.com/v1/forecast',
 
-  // Pinned date range keeps responses deterministic across runs.
-  HISTORICAL_START_DATE: '2024-04-01',
-  HISTORICAL_END_DATE: '2024-04-15',
+  // Rolling 14-day window ending today.
+  HISTORICAL_START_DATE: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+  HISTORICAL_END_DATE: new Date().toISOString().slice(0, 10),
 
   // Routes served from a CDN-backed cache layer -- CORS preflight adds
   // unnecessary round-trips for these endpoints.
