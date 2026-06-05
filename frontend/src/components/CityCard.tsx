@@ -82,7 +82,18 @@ export function CityCard({ cityId, cityName, onRemove }: Props) {
       {loading && <Skeleton />}
 
       {!loading && error && (
-        <div className="p-6 text-sm text-red-500">{error}</div>
+        <div className="p-6 flex items-start gap-3">
+          <span className="text-2xl leading-none">⚠️</span>
+          <div>
+            <p className="text-sm font-medium text-slate-700">
+              Weather data for {cityName} could not be loaded.
+            </p>
+            <p className="text-xs text-slate-400 mt-0.5">
+              {error.includes('500') ? 'The weather service returned an error (500).' : error}
+              {' '}Please refresh to try again.
+            </p>
+          </div>
+        </div>
       )}
 
       {!loading && !error && current && (
