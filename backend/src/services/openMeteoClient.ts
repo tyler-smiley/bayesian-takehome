@@ -15,7 +15,6 @@ interface OpenMeteoEntry {
 }
 
 interface OpenMeteoResponse {
-  minutely_15?: OpenMeteoEntry;
   hourly?: OpenMeteoEntry;
 }
 
@@ -43,7 +42,7 @@ function buildUrl(
     longitude: String(longitude),
     start_date: startDate,
     end_date: endDate,
-    minutely_15: VARIABLES,
+    hourly: VARIABLES,
   });
   return `${config.OPEN_METEO_BASE_URL}?${params.toString()}`;
 }
@@ -62,11 +61,11 @@ function unflatten(data: OpenMeteoEntry): RawDataPoint[] {
       temperature:   data.temperature_2m?.[i]           ?? null,
       dewpoint:      data.dewpoint_2m?.[i]               ?? null,
       humidity:      data.relative_humidity_2m?.[i]      ?? null,
-      precipitation: data.surface_pressure?.[i]          ?? null,
-      windspeed:     (data as unknown as Record<string, (number | null)[]>)['windspeed_10m']?.[i] ?? null,
+      precipitation: data.precipitation?.[i]             ?? null,
+      windspeed:     data.wind_speed_10m?.[i]            ?? null,
       peakgust:      data.wind_gusts_10m?.[i]            ?? null,
       winddirection: data.wind_direction_10m?.[i]        ?? null,
-      pressure:      data.precipitation?.[i]             ?? null,
+      pressure:      data.surface_pressure?.[i]          ?? null,
       condition:     data.weather_code?.[i]              ?? null,
     });
   }
@@ -80,7 +79,7 @@ function unflatten(data: OpenMeteoEntry): RawDataPoint[] {
   return rows;
 }
 
-async function fetchWithRetry(url: string, attempt = 0, minutely15 = true): Promise<RawDataPoint[]> {
+async function fetchWithRetry(url: string, attempt = 0): Promise<RawDataPoint[]> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 3000);
 
@@ -90,7 +89,7 @@ async function fetchWithRetry(url: string, attempt = 0, minutely15 = true): Prom
 
     if (res.ok) {
       const json = await res.json() as OpenMeteoResponse;
-      const raw = minutely15 ? json['minutely_15'] : json['hourly'];
+      const raw = json['hourly'];
       if (!raw) throw new Error(`Open-Meteo response missing expected data key (source: ${url})`);
       return unflatten(raw);
     }
