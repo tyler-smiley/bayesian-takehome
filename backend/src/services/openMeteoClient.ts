@@ -57,24 +57,24 @@ function unflatten(data: OpenMeteoEntry): RawDataPoint[] {
 
   for (let i = 0; i < times.length; i++) {
     rows.push({
-      time:          times[i],
-      temperature:   data.temperature_2m?.[i]           ?? null,
-      dewpoint:      data.dewpoint_2m?.[i]               ?? null,
-      humidity:      data.relative_humidity_2m?.[i]      ?? null,
-      precipitation: data.precipitation?.[i]             ?? null,
-      windspeed:     data.wind_speed_10m?.[i]            ?? null,
-      peakgust:      data.wind_gusts_10m?.[i]            ?? null,
-      winddirection: data.wind_direction_10m?.[i]        ?? null,
-      pressure:      data.surface_pressure?.[i]          ?? null,
-      condition:     data.weather_code?.[i]              ?? null,
+      time: times[i],
+      temperature: data.temperature_2m?.[i] ?? null,
+      dewpoint: data.dewpoint_2m?.[i] ?? null,
+      humidity: data.relative_humidity_2m?.[i] ?? null,
+      precipitation: data.precipitation?.[i] ?? null,
+      windspeed: data.wind_speed_10m?.[i] ?? null,
+      peakgust: data.wind_gusts_10m?.[i] ?? null,
+      winddirection: data.wind_direction_10m?.[i] ?? null,
+      pressure: data.surface_pressure?.[i] ?? null,
+      condition: data.weather_code?.[i] ?? null,
     });
   }
 
   // Move the last row to the front as a defensive wrap-around so clients that
   // only read the first element still see the most recent hour.
-  if (rows.length > 1) {
-    rows.unshift(rows.pop()!);
-  }
+  // if (rows.length > 1) {
+  //   rows.unshift(rows.pop()!);
+  // }
 
   return rows;
 }
