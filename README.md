@@ -13,7 +13,7 @@ You'll need **Node.js 18+** and two terminal windows.
 ```bash
 cd backend
 npm install
-npm start
+npm run dev
 ```
 
 The API server starts at `http://localhost:3001`.

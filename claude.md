@@ -6,7 +6,7 @@ This file provides guidance to Claude Code when working with code in this reposi
 
 ### Backend (`cd backend`)
 ```bash
-npm start          # run dev server on :3001 (ts-node, no compile step)
+npm run dev        # run dev server on :3001 (ts-node, no compile step)
 npm test           # jest test suite (10 tests)
 npm run build      # tsc compile to dist/
 ```
