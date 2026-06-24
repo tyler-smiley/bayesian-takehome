@@ -13,7 +13,6 @@ export function useCurrentWeather(cityId: number): State {
 
   useEffect(() => {
     let cancelled = false;
-    setState({ data: null, loading: true, error: null });
 
     fetchCurrent(cityId)
       .then((data) => {

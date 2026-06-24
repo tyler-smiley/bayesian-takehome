@@ -13,7 +13,6 @@ export function useHistoricalWeather(cityId: number): State {
 
   useEffect(() => {
     let cancelled = false;
-    setState({ data: [], loading: true, error: null });
 
     fetchHistorical(cityId)
       .then((data) => {
