@@ -81,7 +81,7 @@ function unflatten(data: OpenMeteoEntry): RawDataPoint[] {
 
 async function fetchWithRetry(url: string, attempt = 0): Promise<RawDataPoint[]> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 3000);
+  const timeout = setTimeout(() => controller.abort(), config.FETCH_TIMEOUT_MS);
 
   try {
     const res = await fetch(url, { signal: controller.signal });

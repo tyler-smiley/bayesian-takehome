@@ -5,6 +5,8 @@ export const config = {
 
   MAX_RESPONSE_ITEMS: 350,
 
+  FETCH_TIMEOUT_MS: 6000,
+
   LOG_LEVEL: 'info' as 'info' | 'warn' | 'error',
 
   OPEN_METEO_BASE_URL: 'https://historical-forecast-api.open-meteo.com/v1/forecast',
