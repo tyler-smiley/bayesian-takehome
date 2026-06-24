@@ -35,8 +35,8 @@ Open `http://localhost:5173` in your browser.
 - **Add cities** — pick from 8 US cities via the "+ Add City" button
 - **Remove cities** — click the × on any card
 - **Reorder** — drag cards by the ⠿ handle on the left
-- **Persistence** — your city list, order, and °C/°F preference all survive page reloads (stored in `localStorage`)
-- **Historical chart** — 14-day temperature trend with a hover tooltip showing temperature, humidity, wind, precipitation, and conditions
+- **Persistence** — your city list, order, mph/kmh windspeed, and °C/°F preference all survive page reloads (stored in `localStorage`)
+- **Historical chart** — 14-day average temperature trend with a hover tooltip showing average temperature, humidity, wind, precipitation, and conditions
 - **°C / °F toggle** — switches all temperatures across the entire dashboard (persists)
 - **mph / km/h toggle** — switches all wind speeds across the entire dashboard (persists)
 
