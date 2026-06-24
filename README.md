@@ -1,6 +1,6 @@
 # Weather Dashboard
 
-A weather dashboard built as a take-home assessment for Bayesian Health. It shows current conditions and a 14-day historical temperature chart for any combination of 8 US cities, with drag-to-reorder, persistence across page loads, and a °C/°F toggle + wind speed toggle.
+A weather dashboard. It shows current conditions and a 14-day historical temperature chart for any combination of 8 US cities, with drag-to-reorder, persistence across page loads, and a °C/°F toggle + wind speed toggle.
 
 ---
 
